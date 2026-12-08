@@ -1,0 +1,375 @@
+{
+  "info": {
+    "_postman_id": "af410678-a774-418a-9f76-cd9bf576da86",
+    "name": "Restful-Booker-CRUD",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60761914",
+    "_collection_link": "https://go.postman.co/collection/60761914-af410678-a774-418a-9f76-cd9bf576da86?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Ping",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://restful-booker.herokuapp.com/ping",
+          "protocol": "https",
+          "host": [
+            "restful-booker",
+            "herokuapp",
+            "com"
+          ],
+          "path": [
+            "ping"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Authentification Copy",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set(\"token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n    \"username\": \"admin\",\r\n    \"password\": \"password123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/auth",
+          "host": [
+            "{{URL}}"
+          ],
+          "path": [
+            "auth"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Creation reservation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set(\"bookingid\", pm.response.json().bookingid);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"Jean\",\r\n    \"lastname\": \"Dupont\",\r\n    \"totalprice\": 150,\r\n    \"depositpaid\": true,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-20\",\r\n        \"checkout\": \"2026-12-23\"\r\n    },\r\n    \"additionalneeds\": \"Petit-déjeuner\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/booking",
+          "host": [
+            "{{URL}}"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Lire reservation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Le status est 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Le prénom est Jean\", function () {",
+              "    pm.expect(pm.response.json().firstname).to.eql(\"Jean\");",
+              "});",
+              "",
+              "pm.test(\"Le prix est 150\", function () {",
+              "    pm.expect(pm.response.json().totalprice).to.eql(150);",
+              "});",
+              "",
+              "pm.test(\"Le paiement a déjà été effectué\", function () { pm.expect(pm.response.json().depositpaid).to.eql(true) });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{URL}}/booking/{{bookingid}}",
+          "host": [
+            "{{URL}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingid}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Recherche reservation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Ma réservation est dans les résultats\", function () {",
+              "    const ids = pm.response.json().map(item => item.bookingid);",
+              "    pm.expect(ids).to.include(pm.environment.get(\"bookingid\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{URL}}/booking?firstname=Jean&lastname=Dupont",
+          "host": [
+            "{{URL}}"
+          ],
+          "path": [
+            "booking"
+          ],
+          "query": [
+            {
+              "key": "firstname",
+              "value": "Jean"
+            },
+            {
+              "key": "lastname",
+              "value": "Dupont"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Modification reservation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Le status est 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Le prix est passé à 200\", function () {",
+              "    pm.expect(pm.response.json().totalprice).to.eql(200);",
+              "});",
+              "",
+              "pm.test(\"L'acompte est passé à false\", function () {",
+              "    pm.expect(pm.response.json().depositpaid).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"Jean\",\r\n    \"lastname\": \"Dupont\",\r\n    \"totalprice\": 200,\r\n    \"depositpaid\": false,\r\n    \"bookingdates\": {\r\n        \"checkin\": \"2026-12-20\",\r\n        \"checkout\": \"2026-12-23\"\r\n    },\r\n    \"additionalneeds\": \"Petit-déjeuner\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/booking/{{bookingid}}",
+          "host": [
+            "{{URL}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingid}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Modification partielle",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Le prénom est Marie\", function () {",
+              "    pm.expect(pm.response.json().firstname).to.eql(\"Marie\");",
+              "});",
+              "",
+              "pm.test(\"Le nom n'a pas changé\", function () {",
+              "    pm.expect(pm.response.json().lastname).to.eql(\"Dupont\");",
+              "});",
+              "",
+              "pm.test(\"Le prix n'a pas changé\", function () {",
+              "    pm.expect(pm.response.json().totalprice).to.eql(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstname\": \"Marie\"\r\n    \r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{URL}}/booking/{{bookingid}}",
+          "host": [
+            "{{URL}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingid}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Suppression reservation",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{URL}}/booking/{{bookingid}}",
+          "host": [
+            "{{URL}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingid}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Verification suppression",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"La réservation n'existe pas dans le régistre\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{URL}}/booking/{{bookingid}}",
+          "host": [
+            "{{URL}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingid}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
